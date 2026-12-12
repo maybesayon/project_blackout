@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "allowJs": true
   },
-  "include": ["src", "../../src/shared", "../../src/engine", "../../demo"]
+  "include": ["src", "../../src/shared", "../../src/engine", "../../demo/seed-data/company.ts"]
 }

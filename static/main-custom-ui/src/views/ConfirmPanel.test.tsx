@@ -41,7 +41,7 @@ test('Remove on a user-confirmed requirement calls onRemove with its key', () =>
   const onRemove = vi.fn();
   render(<ConfirmPanel model={demoModel} onSave={() => {}} onRemove={onRemove} />);
   fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-  expect(onRemove).toHaveBeenCalledWith({ nodeId: ids.payDeploy, kind: 'owner' });
+  expect(onRemove).toHaveBeenCalledWith({ nodeId: ids.payDeploy, kind: 'owner', primary: ids.alex });
 });
 
 test('the option list matches the kind: owner offers people, knowledge offers documents', () => {
@@ -50,4 +50,23 @@ test('the option list matches the kind: owner offers people, knowledge offers do
   const opts = Array.from((screen.getByLabelText('Add') as HTMLSelectElement).options).map((o) => o.text);
   expect(opts).toContain('Deploy guide');
   expect(opts).not.toContain('Alex');
+});
+
+test('Remove identifies the exact requirement when a node has two of the same kind', () => {
+  const model = {
+    ...demoModel,
+    requirements: demoModel.requirements.map((r) => (r.nodeId === ids.releaseQA ? { ...r, confirmed: true, source: 'user' as const } : r)),
+  };
+  const onRemove = vi.fn();
+  render(<ConfirmPanel model={model} onSave={() => {}} onRemove={onRemove} />);
+  const removes = screen.getAllByRole('button', { name: 'Remove' });
+  fireEvent.click(removes[removes.length - 1]); // the last user requirement is Release QA's second prerequisite
+  expect(onRemove).toHaveBeenCalledWith({ nodeId: ids.releaseQA, kind: 'prerequisite', primary: ids.securityApproval });
+});
+
+test('adding a document offers only documents the node does not already require', () => {
+  render(<ConfirmPanel model={demoModel} onSave={() => {}} onRemove={() => {}} />);
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'knowledge' } });
+  const opts = Array.from((screen.getByLabelText('Add') as HTMLSelectElement).options).map((o) => o.text);
+  expect(opts).toEqual(['Deploy guide']); // the runbook is already required by Payment deployment
 });
