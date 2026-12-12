@@ -5,6 +5,8 @@ import { resolve } from "path";
 export default defineConfig({
   plugins: [react()],
   base: "./",
+  // Allow importing the shared engine and types from the repo root.
+  server: { fs: { allow: ["../.."] } },
   build: {
     outDir: "build",
     emptyOutDir: true,
