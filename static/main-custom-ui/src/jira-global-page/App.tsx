@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { findSinglePointsOfFailure, resilienceScore } from '../../../../src/engine';
 import { useModel } from '../hooks/useModel';
 import { Dashboard } from '../views/Dashboard';
+import { Graph } from '../views/Graph';
 import '../theme.css';
 
 const TABS = ['Dashboard', 'Graph', 'Lab', 'Recovery'] as const;
@@ -26,6 +27,8 @@ export default function App() {
       </div>
       {tab === 'Dashboard' ? (
         <Dashboard model={model} score={score} spofs={spofs} loadedAt={loadedAt} source={source} />
+      ) : tab === 'Graph' ? (
+        <Graph model={model} />
       ) : (
         <div className="card muted">{tab} view is coming next.</div>
       )}
