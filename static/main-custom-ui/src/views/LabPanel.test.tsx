@@ -46,3 +46,10 @@ test('reminds that a pass is modeled, not guaranteed', () => {
   render(<LabPanel model={demoModel} onRun={() => {}} result={result({})} />);
   expect(screen.getByText(/not a guarantee/i)).toBeTruthy();
 });
+
+test('a node whose only cause is itself reads as simulated unavailable', () => {
+  const r = result({ [ids.alex]: 'blocked' }, { [ids.alex]: [ids.alex] });
+  render(<LabPanel model={demoModel} onRun={() => {}} result={r} />);
+  expect(screen.getByText('Simulated as unavailable')).toBeTruthy();
+  expect(screen.queryByText('Caused by Alex')).toBeNull();
+});
