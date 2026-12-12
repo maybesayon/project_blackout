@@ -1,3 +1,4 @@
+import { isRef, refOf } from '../shared/requirementRef';
 import type { AccessCheck, Model, Node, NodeType, Requirement } from '../shared/types';
 
 export interface Snapshot {
@@ -15,7 +16,7 @@ export interface Snapshot {
 }
 
 // A node has one owner and one approval requirement. It can have several
-// prerequisites and documents, all needed, so those are matched by option.
+// prerequisites and documents, all needed, so those are matched by refOf.
 const SINGLE: Requirement['kind'][] = ['owner', 'approval'];
 const OPTION_TYPE: Record<Requirement['kind'], NodeType> = {
   owner: 'person',
@@ -71,11 +72,8 @@ export function buildModel(snapshot: Snapshot, confirmed: Requirement[], access:
   const kept = confirmed.filter((r) => nodes.has(r.nodeId));
   imported = imported.filter(
     (r) =>
-      !kept.some(
-        (c) =>
-          c.nodeId === r.nodeId &&
-          c.kind === r.kind &&
-          (SINGLE.includes(r.kind) || c.options.some((o) => r.options.includes(o))),
+      !kept.some((c) =>
+        SINGLE.includes(r.kind) ? c.nodeId === r.nodeId && c.kind === r.kind : isRef(r, refOf(c)),
       ),
   );
 
