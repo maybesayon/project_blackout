@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Requirement } from '../../../../src/shared/types';
 import { removeRequirement, upsertRequirement, type RequirementRef } from '../lib/requirements';
+import { saveEdit } from '../lib/saveEdit';
 import { findSinglePointsOfFailure, resilienceScore } from '../../../../src/engine';
 import { useModel } from '../hooks/useModel';
 import { Dashboard } from '../views/Dashboard';
@@ -18,25 +19,22 @@ export default function App() {
   const score = useMemo(() => resilienceScore(model), [model]);
   const spofs = useMemo(() => findSinglePointsOfFailure(model), [model]);
 
-  // Save through the Forge resolver; with no resolver (demo mode) edit the model locally.
-  const save = async (req: Requirement) => {
-    try {
-      const { invoke } = await import('@forge/bridge');
-      await invoke('saveRequirement', req);
-      await refresh();
-    } catch {
-      setModel(upsertRequirement(model, req));
-    }
+  // In Jira an edit goes to the resolver and a failure is shown. In demo mode (no Jira) it is applied locally.
+  const [editError, setEditError] = useState<string | null>(null);
+  const edit = async (resolver: string, payload: Record<string, unknown>, local: () => void) => {
+    const err = await saveEdit({
+      source,
+      remote: async () => {
+        const { invoke } = await import('@forge/bridge');
+        await invoke(resolver, payload);
+        await refresh();
+      },
+      local,
+    });
+    setEditError(err);
   };
-  const remove = async (key: RequirementRef) => {
-    try {
-      const { invoke } = await import('@forge/bridge');
-      await invoke('removeRequirement', key);
-      await refresh();
-    } catch {
-      setModel(removeRequirement(model, key));
-    }
-  };
+  const save = (req: Requirement) => edit('saveRequirement', { ...req }, () => setModel(upsertRequirement(model, req)));
+  const remove = (ref: RequirementRef) => edit('removeRequirement', { ...ref }, () => setModel(removeRequirement(model, ref)));
 
   // Only the confirm button in Recovery calls this. Demo mode never pretends to create anything.
   const createIssue = async (req: IssueRequest) => {
@@ -57,6 +55,11 @@ export default function App() {
           Refresh
         </button>
       </div>
+      {editError && (
+        <div role="alert" className="card" style={{ color: 'var(--fail)' }}>
+          {editError}
+        </div>
+      )}
       {tab === 'Dashboard' ? (
         <Dashboard model={model} score={score} spofs={spofs} loadedAt={loadedAt} source={source} />
       ) : tab === 'Graph' ? (
