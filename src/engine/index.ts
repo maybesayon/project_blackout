@@ -1,12 +1,9 @@
 // Public engine API. STUBS with the final signatures so the UI compiles;
 // the engine owner replaces each with the real implementation (Tasks 3-7).
 import type { Fix, Model, Result, Score, Spof } from '../shared/types';
+import { simulate } from './simulate';
 
-export function simulate(model: Model, _unavailable: string[]): Result {
-  const status: Result['status'] = {};
-  for (const n of model.nodes) status[n.id] = 'ok';
-  return { status, cause: {} };
-}
+export { simulate };
 
 export function findSinglePointsOfFailure(_model: Model): Spof[] {
   return [];
