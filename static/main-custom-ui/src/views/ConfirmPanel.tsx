@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Model, NodeType, Requirement } from '../../../../src/shared/types';
-import { addOption } from '../lib/requirements';
+import { addOption, refOf, type RequirementRef } from '../lib/requirements';
 
 type Kind = Requirement['kind'];
 const KINDS: { kind: Kind; title: string }[] = [
@@ -20,7 +20,7 @@ const TARGET_TYPES: NodeType[] = ['work', 'approval', 'milestone'];
 interface Props {
   model: Model;
   onSave: (req: Requirement) => void;
-  onRemove: (key: { nodeId: string; kind: Kind }) => void;
+  onRemove: (ref: RequirementRef) => void;
 }
 
 // Where users add and confirm what Jira alone cannot tell us: backups, documents, approvals.
@@ -28,8 +28,9 @@ export function ConfirmPanel({ model, onSave, onRemove }: Props) {
   const targets = model.nodes.filter((n) => TARGET_TYPES.includes(n.type));
   const [nodeId, setNodeId] = useState(targets[0]?.id ?? '');
   const [kind, setKind] = useState<Kind>('owner');
-  // Offer only options that are not already part of this requirement.
-  const current = model.requirements.find((r) => r.nodeId === nodeId && r.kind === kind)?.options ?? [];
+  // Offer only what is not already there: alternatives for owners and approvers, any requirement for documents and prerequisites.
+  const same = model.requirements.filter((r) => r.nodeId === nodeId && r.kind === kind);
+  const current = kind === 'owner' || kind === 'approval' ? (same[0]?.options ?? []) : same.flatMap((r) => r.options);
   const candidates = model.nodes.filter((n) => OPTION_TYPES[kind].includes(n.type) && n.id !== nodeId && !current.includes(n.id));
   const [optionId, setOptionId] = useState('');
   const chosen = candidates.some((c) => c.id === optionId) ? optionId : (candidates[0]?.id ?? '');
@@ -74,14 +75,14 @@ export function ConfirmPanel({ model, onSave, onRemove }: Props) {
           </button>
         </div>
         <div className="muted" style={{ marginTop: 8 }}>
-          The first option is the primary; added ones are alternatives that can step in.
+          Owners and approvers you add are alternatives that can step in. Documents and prerequisites you add are all required.
         </div>
       </div>
       <div className="card">
         <strong>Requirements</strong>
         <ul className="list">
           {model.requirements.map((r) => (
-            <li key={`${r.nodeId}:${r.kind}`}>
+            <li key={`${r.nodeId}:${r.kind}:${r.options[0]}`}>
               <span>
                 {label(r.nodeId)}: {kindTitle(r.kind)} {r.options.map(label).join(', ')}
               </span>{' '}
@@ -90,7 +91,7 @@ export function ConfirmPanel({ model, onSave, onRemove }: Props) {
                 <button className="tab" onClick={() => onSave({ ...r, confirmed: true, source: 'user' })}>Confirm</button>
               )}
               {r.confirmed && r.source === 'user' && (
-                <button className="tab" onClick={() => onRemove({ nodeId: r.nodeId, kind: r.kind })}>Remove</button>
+                <button className="tab" onClick={() => onRemove(refOf(r))}>Remove</button>
               )}
             </li>
           ))}
