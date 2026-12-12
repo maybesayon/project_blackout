@@ -77,6 +77,15 @@ test('confirming one blocker or page keeps the others', () => {
   expect(model.nodes).toContainEqual({ id: 'page:12', type: 'document', label: 'Confluence page 12', ref: '12', source: 'user' });
 });
 
+test('alternatives on one blocker never remove another required blocker', () => {
+  const model = buildModel(
+    snapshot([issue('PAY-1'), issue('PAY-2'), issue('PAY-3', { blockedBy: ['PAY-1', 'PAY-2'] })]),
+    [confirm('PAY-3', 'prerequisite', ['PAY-1', 'PAY-2'])],
+    [],
+  );
+  expect(reqs(model, 'PAY-3', 'prerequisite').map((r) => r.options)).toEqual([['PAY-2'], ['PAY-1', 'PAY-2']]);
+});
+
 test('the same Confluence page on two issues makes one document node', () => {
   const model = buildModel(snapshot([issue('PAY-1', { confluencePageIds: ['10'] }), issue('PAY-2', { confluencePageIds: ['10'] })]), [], []);
   expect(model.nodes.filter((n) => n.type === 'document')).toEqual([
