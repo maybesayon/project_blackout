@@ -8,6 +8,8 @@ interface Props {
   source: 'forge' | 'demo';
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 // Pure view: all numbers come from props, so it can be tested without the engine.
 export function Dashboard({ model, score, spofs, loadedAt, source }: Props) {
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
@@ -47,7 +49,7 @@ export function Dashboard({ model, score, spofs, loadedAt, source }: Props) {
               <li key={s.nodeId}>
                 <span>{label(s.nodeId)}</span>{' '}
                 <span className="muted">
-                  {workCount(s)} work items · {s.milestonesHit.length} milestones
+                  {plural(workCount(s), 'work item')} · {plural(s.milestonesHit.length, 'milestone')}
                 </span>
               </li>
             ))}

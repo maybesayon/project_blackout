@@ -57,7 +57,8 @@ export function LabPanel({ model, result, onRun }: Props) {
               </div>
               <ul className="list">
                 {affected.map((n) => {
-                  const causes = result.cause[n.id] ?? [];
+                  // The engine may list a node as its own cause; that just means it was picked.
+                  const causes = (result.cause[n.id] ?? []).filter((c) => c !== n.id);
                   return (
                     <li key={n.id}>
                       <span>{n.label}</span> <span className="badge status">{STATUS_TEXT[result.status[n.id]]}</span>{' '}

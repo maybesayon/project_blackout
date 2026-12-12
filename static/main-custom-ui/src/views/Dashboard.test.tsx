@@ -37,3 +37,9 @@ test('no single points of failure shows an explicit message', () => {
   render(<Dashboard model={demoModel} score={score} spofs={[]} loadedAt="2026-12-11T10:00:00Z" source="forge" />);
   expect(screen.getByText(/No single points of failure found/)).toBeTruthy();
 });
+
+test('singular counts read correctly', () => {
+  const one: Spof[] = [{ nodeId: ids.priya, newlyBlocked: [ids.securityApproval, ids.launch], milestonesHit: [ids.launch] }];
+  render(<Dashboard model={demoModel} score={score} spofs={one} loadedAt="2026-12-11T10:00:00Z" source="forge" />);
+  expect(screen.getByText(/0 work items · 1 milestone$/)).toBeTruthy();
+});
