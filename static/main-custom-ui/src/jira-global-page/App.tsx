@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Requirement } from '../../../../src/shared/types';
-import { removeRequirement, upsertRequirement } from '../lib/requirements';
+import { removeRequirement, upsertRequirement, type RequirementRef } from '../lib/requirements';
 import { findSinglePointsOfFailure, resilienceScore } from '../../../../src/engine';
 import { useModel } from '../hooks/useModel';
 import { Dashboard } from '../views/Dashboard';
@@ -28,7 +28,7 @@ export default function App() {
       setModel(upsertRequirement(model, req));
     }
   };
-  const remove = async (key: { nodeId: string; kind: Requirement['kind'] }) => {
+  const remove = async (key: RequirementRef) => {
     try {
       const { invoke } = await import('@forge/bridge');
       await invoke('removeRequirement', key);
