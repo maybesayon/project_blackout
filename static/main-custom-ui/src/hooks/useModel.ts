@@ -20,7 +20,8 @@ export function useModel() {
       const model = (await invoke('getModel')) as Model;
       setState({ model, source: 'forge', loadedAt: new Date().toISOString() });
     } catch {
-      setState({ model: demoModel, source: 'demo', loadedAt: new Date().toISOString() });
+      // Keep whatever is on screen (including local demo edits).
+      setState((prev) => ({ ...prev, source: 'demo' }));
     }
   }, []);
 
@@ -28,5 +29,8 @@ export function useModel() {
     void refresh();
   }, [refresh]);
 
-  return { ...state, refresh };
+  // Used for local edits when there is no resolver (demo mode).
+  const setModel = useCallback((model: Model) => setState((prev) => ({ ...prev, model })), []);
+
+  return { ...state, refresh, setModel };
 }

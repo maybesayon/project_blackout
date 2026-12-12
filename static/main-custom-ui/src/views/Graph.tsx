@@ -63,7 +63,6 @@ export function Graph({ model, result }: { model: Model; result?: Result }) {
             nodes={nodes}
             edges={edges}
             fitView
-            colorMode="system"
             nodesDraggable={false}
             onNodeClick={(_, n) => setSelected(n.id)}
             onPaneClick={() => setSelected(null)}

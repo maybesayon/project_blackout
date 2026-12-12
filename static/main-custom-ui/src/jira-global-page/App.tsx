@@ -1,18 +1,41 @@
 import { useMemo, useState } from 'react';
+import type { Requirement } from '../../../../src/shared/types';
+import { removeRequirement, upsertRequirement } from '../lib/requirements';
 import { findSinglePointsOfFailure, resilienceScore } from '../../../../src/engine';
 import { useModel } from '../hooks/useModel';
 import { Dashboard } from '../views/Dashboard';
+import { ConfirmPanel } from '../views/ConfirmPanel';
 import { Graph } from '../views/Graph';
 import { Lab } from '../views/Lab';
 import '../theme.css';
 
-const TABS = ['Dashboard', 'Graph', 'Lab', 'Recovery'] as const;
+const TABS = ['Dashboard', 'Graph', 'Confirm', 'Lab', 'Recovery'] as const;
 
 export default function App() {
-  const { model, source, loadedAt, refresh } = useModel();
+  const { model, source, loadedAt, refresh, setModel } = useModel();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Dashboard');
   const score = useMemo(() => resilienceScore(model), [model]);
   const spofs = useMemo(() => findSinglePointsOfFailure(model), [model]);
+
+  // Save through the Forge resolver; with no resolver (demo mode) edit the model locally.
+  const save = async (req: Requirement) => {
+    try {
+      const { invoke } = await import('@forge/bridge');
+      await invoke('saveRequirement', req);
+      await refresh();
+    } catch {
+      setModel(upsertRequirement(model, req));
+    }
+  };
+  const remove = async (key: { nodeId: string; kind: Requirement['kind'] }) => {
+    try {
+      const { invoke } = await import('@forge/bridge');
+      await invoke('removeRequirement', key);
+      await refresh();
+    } catch {
+      setModel(removeRequirement(model, key));
+    }
+  };
 
   return (
     <div className="app">
@@ -30,6 +53,8 @@ export default function App() {
         <Dashboard model={model} score={score} spofs={spofs} loadedAt={loadedAt} source={source} />
       ) : tab === 'Graph' ? (
         <Graph model={model} />
+      ) : tab === 'Confirm' ? (
+        <ConfirmPanel model={model} onSave={(r) => void save(r)} onRemove={(k) => void remove(k)} />
       ) : tab === 'Lab' ? (
         <Lab model={model} />
       ) : (
