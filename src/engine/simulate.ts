@@ -1,4 +1,4 @@
-import type { Model, Requirement, Result, Status } from '../shared/types';
+import type { Access, Model, Requirement, Result, Status } from '../shared/types';
 
 const RANK: Record<Status, number> = { ok: 0, unverified: 1, blocked: 2 };
 const worst = (a: Status, b: Status): Status => (RANK[a] >= RANK[b] ? a : b);
@@ -33,8 +33,10 @@ export function simulate(model: Model, unavailable: string[]): Result {
   const knowledgeOf = (workId: string) =>
     (requirementsOf.get(workId) ?? []).filter((r) => r.kind === 'knowledge');
 
+  // A missing check is unknown: never a yes and never a no.
+  const accessStatus: Record<Access, Status> = { yes: 'ok', no: 'blocked', unknown: 'unverified' };
   const documentFor = (personId: string, documentId: string): Status =>
-    worst(statusOf(documentId), access.get(pair(personId, documentId)) === 'no' ? 'blocked' : 'ok');
+    worst(statusOf(documentId), accessStatus[access.get(pair(personId, documentId)) ?? 'unknown']);
 
   // How well one option can fill one requirement. An owner must also be able to
   // open every document the work needs.
