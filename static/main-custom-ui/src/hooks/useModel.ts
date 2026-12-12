@@ -4,24 +4,40 @@ import type { Model } from '../../../../src/shared/types';
 
 export type Source = 'forge' | 'demo';
 
-// Loads the model from the Forge resolver. Outside Jira, or before the resolver
-// exists, it falls back to the demo model and says so via `source`.
+// Loads the model from the Forge resolver. Outside Jira it falls back to the demo model and says so via `source`.
+// Inside Jira a failed load keeps the last good model (or an empty one) and reports `error`.
+const EMPTY: Model = { nodes: [], requirements: [], access: [] };
+
 export function useModel() {
-  const [state, setState] = useState<{ model: Model; source: Source; loadedAt: string }>({
+  const [state, setState] = useState<{ model: Model; source: Source; loadedAt: string; error: string | null }>({
     model: demoModel,
     source: 'demo',
     loadedAt: new Date().toISOString(),
+    error: null,
   });
 
   const refresh = useCallback(async () => {
+    let invoke: typeof import('@forge/bridge').invoke;
     try {
       // Loaded lazily: the bridge throws on import when the page is opened outside Jira.
-      const { invoke } = await import('@forge/bridge');
-      const model = (await invoke('getModel')) as Model;
-      setState({ model, source: 'forge', loadedAt: new Date().toISOString() });
+      ({ invoke } = await import('@forge/bridge'));
     } catch {
-      // Keep whatever is on screen (including local demo edits).
+      // Not in Jira: keep whatever is on screen (including local demo edits).
       setState((prev) => ({ ...prev, source: 'demo' }));
+      return;
+    }
+    try {
+      const model = (await invoke('getModel')) as Model;
+      setState({ model, source: 'forge', loadedAt: new Date().toISOString(), error: null });
+    } catch (e) {
+      // Inside Jira a failure must be shown, never replaced by the made-up demo company.
+      const detail = e instanceof Error && e.message ? e.message : 'unknown error';
+      setState((prev) => ({
+        ...prev,
+        model: prev.source === 'forge' ? prev.model : EMPTY,
+        source: 'forge',
+        error: `Could not load from Jira: ${detail}`,
+      }));
     }
   }, []);
 

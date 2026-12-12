@@ -1,6 +1,6 @@
 # User guide
 
-Open **Apps > Blackout** in Jira. A badge on the Dashboard says whether you are looking at **Demo data** or **Live Jira data**.
+Open **Apps > Blackout** in Jira. A badge on the Dashboard says whether you are looking at **Demo data** (the page was opened outside Jira) or **Live Jira data**. If Jira cannot be read, a red message says so instead of showing demo data. To see who can open a document, view the app as a Confluence administrator; for anyone else those checks show as unknown.
 
 ## The five views
 

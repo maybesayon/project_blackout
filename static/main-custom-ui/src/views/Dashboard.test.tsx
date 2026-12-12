@@ -43,3 +43,13 @@ test('singular counts read correctly', () => {
   render(<Dashboard model={demoModel} score={score} spofs={one} loadedAt="2026-12-11T10:00:00Z" source="forge" />);
   expect(screen.getByText(/0 work items · 1 milestone$/)).toBeTruthy();
 });
+
+test('a partly read site is flagged, since the score could look safer than it is', () => {
+  render(<Dashboard model={{ ...demoModel, truncated: true }} score={score} spofs={[]} loadedAt="2026-12-11T10:00:00Z" source="forge" />);
+  expect(screen.getByRole('alert').textContent).toMatch(/not every work item was read/i);
+});
+
+test('a fully read site shows no warning', () => {
+  render(<Dashboard model={demoModel} score={score} spofs={[]} loadedAt="2026-12-11T10:00:00Z" source="forge" />);
+  expect(screen.queryByRole('alert')).toBeNull();
+});

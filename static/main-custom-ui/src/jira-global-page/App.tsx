@@ -14,7 +14,7 @@ import '../theme.css';
 const TABS = ['Dashboard', 'Graph', 'Confirm', 'Lab', 'Recovery'] as const;
 
 export default function App() {
-  const { model, source, loadedAt, refresh, setModel } = useModel();
+  const { model, source, loadedAt, error, refresh, setModel } = useModel();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Dashboard');
   const score = useMemo(() => resilienceScore(model), [model]);
   const spofs = useMemo(() => findSinglePointsOfFailure(model), [model]);
@@ -55,6 +55,11 @@ export default function App() {
           Refresh
         </button>
       </div>
+      {error && (
+        <div role="alert" className="card" style={{ color: 'var(--fail)' }}>
+          {error}
+        </div>
+      )}
       {editError && (
         <div role="alert" className="card" style={{ color: 'var(--fail)' }}>
           {editError}

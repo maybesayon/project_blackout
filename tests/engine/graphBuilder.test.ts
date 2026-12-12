@@ -143,3 +143,8 @@ test('access checks are passed through', () => {
   const access = [{ personId: 'u1', documentId: 'page:10', access: 'yes' as const, checkedAt: 'now' }];
   expect(buildModel(snapshot([issue('PAY-1')]), [], access).access).toEqual(access);
 });
+
+test('a snapshot that did not read every issue says so on the model', () => {
+  expect(buildModel({ ...snapshot([issue('PAY-1')]), truncated: true }, [], []).truncated).toBe(true);
+  expect(buildModel(snapshot([issue('PAY-1')]), [], []).truncated).toBeFalsy();
+});

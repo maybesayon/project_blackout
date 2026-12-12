@@ -35,6 +35,7 @@ export interface Model {
   nodes: Node[];
   requirements: Requirement[];
   access: AccessCheck[];
+  truncated?: boolean; // Jira had more work items than were read, so the model is partial
 }
 
 export interface Result {

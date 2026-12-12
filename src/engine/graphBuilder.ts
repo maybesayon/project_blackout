@@ -100,5 +100,5 @@ export function buildModel(snapshot: Snapshot, confirmed: Requirement[], access:
     (r) => r.kind !== 'prerequisite' || !r.options.some((o) => done.has(o)),
   );
 
-  return { nodes: [...nodes.values()], requirements, access };
+  return { nodes: [...nodes.values()], requirements, access, ...(snapshot.truncated ? { truncated: true } : {}) };
 }

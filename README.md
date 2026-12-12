@@ -53,6 +53,11 @@ cd static/main-custom-ui && npm install && npm test   # UI tests
 
 ## Status
 
-Built for Codegeist 2026. The engine, all five views and the demo data tooling are complete and tested. Live Jira import, live access checks and issue creation depend on the resolver and integration layer; until they are connected the app runs on built-in demo data and says so with a "Demo data" badge.
+Built for Codegeist 2026. The engine, all five views, the Jira import, live Confluence access checks, saved confirmations and Jira issue creation are built and tested. Inside Jira the app reads your live data (the Dashboard badge says "Live Jira data"); opened outside Jira it previews with built-in demo data ("Demo data").
+
+Limits to know about:
+- At most 200 open work items are read. If there are more, the Dashboard says the score may look safer than it is.
+- Checking whether *another* person can open a page needs the viewer to be a Confluence administrator. Otherwise the answer is shown as "unknown", never as "no access".
+- A page the viewer cannot open appears as "restricted".
 
 Design: [docs/superpowers/specs/2026-12-10-blackout-design.md](docs/superpowers/specs/2026-12-10-blackout-design.md).

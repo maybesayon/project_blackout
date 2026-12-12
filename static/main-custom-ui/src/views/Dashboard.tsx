@@ -19,6 +19,11 @@ export function Dashboard({ model, score, spofs, loadedAt, source }: Props) {
 
   return (
     <div>
+      {model.truncated && (
+        <div role="alert" className="card" style={{ color: 'var(--fail)' }}>
+          Not every work item was read, so this score may look safer than it is.
+        </div>
+      )}
       <div className="card">
         <div className="muted">Modeled resilience score</div>
         {score.score === null ? (
