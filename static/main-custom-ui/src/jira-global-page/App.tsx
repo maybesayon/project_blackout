@@ -7,6 +7,7 @@ import { Dashboard } from '../views/Dashboard';
 import { ConfirmPanel } from '../views/ConfirmPanel';
 import { Graph } from '../views/Graph';
 import { Lab } from '../views/Lab';
+import { Recovery, type IssueRequest } from '../views/Recovery';
 import '../theme.css';
 
 const TABS = ['Dashboard', 'Graph', 'Confirm', 'Lab', 'Recovery'] as const;
@@ -37,6 +38,13 @@ export default function App() {
     }
   };
 
+  // Only the confirm button in Recovery calls this. Demo mode never pretends to create anything.
+  const createIssue = async (req: IssueRequest) => {
+    if (source === 'demo') throw new Error('Demo mode: not connected to Jira, so no issue was created.');
+    const { invoke } = await import('@forge/bridge');
+    return (await invoke('createRemediationIssue', req)) as { key: string };
+  };
+
   return (
     <div className="app">
       <div className="tabs" role="tablist">
@@ -58,7 +66,7 @@ export default function App() {
       ) : tab === 'Lab' ? (
         <Lab model={model} />
       ) : (
-        <div className="card muted">{tab} view is coming next.</div>
+        <Recovery model={model} onCreateIssue={createIssue} />
       )}
     </div>
   );
