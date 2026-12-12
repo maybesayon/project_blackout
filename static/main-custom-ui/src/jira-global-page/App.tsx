@@ -3,6 +3,7 @@ import { findSinglePointsOfFailure, resilienceScore } from '../../../../src/engi
 import { useModel } from '../hooks/useModel';
 import { Dashboard } from '../views/Dashboard';
 import { Graph } from '../views/Graph';
+import { Lab } from '../views/Lab';
 import '../theme.css';
 
 const TABS = ['Dashboard', 'Graph', 'Lab', 'Recovery'] as const;
@@ -29,6 +30,8 @@ export default function App() {
         <Dashboard model={model} score={score} spofs={spofs} loadedAt={loadedAt} source={source} />
       ) : tab === 'Graph' ? (
         <Graph model={model} />
+      ) : tab === 'Lab' ? (
+        <Lab model={model} />
       ) : (
         <div className="card muted">{tab} view is coming next.</div>
       )}
