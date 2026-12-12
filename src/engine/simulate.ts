@@ -7,6 +7,15 @@ const best = (a: Status, b: Status): Status => (RANK[a] <= RANK[b] ? a : b);
 const pair = (personId: string, documentId: string) => JSON.stringify([personId, documentId]);
 
 export function simulate(model: Model, unavailable: string[]): Result {
+  const { status, causesOf } = propagate(model, unavailable);
+  const cause: Result['cause'] = {};
+  for (const n of model.nodes) if (status[n.id] !== 'ok') cause[n.id] = causesOf(n.id);
+  return { status, cause };
+}
+
+// Statuses without causes, for callers that run many simulations. Causes are
+// traced only when asked for.
+export function propagate(model: Model, unavailable: string[]) {
   const known = new Set(model.nodes.map((n) => n.id));
   const down = new Set(unavailable.filter((id) => known.has(id)));
   const access = new Map(model.access.map((a) => [pair(a.personId, a.documentId), a.access]));
@@ -102,8 +111,5 @@ export function simulate(model: Model, unavailable: string[]): Result {
     return [...causes];
   };
 
-  const cause: Result['cause'] = {};
-  for (const n of model.nodes) if (status[n.id] !== 'ok') cause[n.id] = causesOf(n.id);
-
-  return { status, cause };
+  return { status, causesOf };
 }
