@@ -79,6 +79,17 @@ function parseRequirement(input: any): Requirement {
   return { nodeId: input.nodeId, kind: input.kind, options: [...input.options], source: 'user', confirmed: true };
 }
 
+// Prefer "Task"; otherwise the project's first ordinary (non-sub-task) type. If the
+// project's types cannot be read, "Task" is tried and Jira has the final say.
+async function issueTypeFor(fetch: Fetcher, projectKey: string): Promise<string> {
+  const response = await fetch(`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
+  if (response.status !== 200) return 'Task';
+  const types: { name: string; subtask?: boolean }[] = ((await response.json()).issueTypes ?? []).filter((t: any) => !t.subtask);
+  if (types.some((t) => t.name === 'Task')) return 'Task';
+  if (types.length === 0) throw new Error(`No issue type in ${projectKey} can be created here`);
+  return types[0].name;
+}
+
 // Plain text as Jira's document format, one paragraph per line.
 const toDocument = (text: string) => ({
   type: 'doc',
@@ -129,6 +140,7 @@ export function createHandlers({ fetch, store, now }: Deps) {
       const { projectKey, summary, description } = input;
       if (typeof projectKey !== 'string' || !PROJECT_KEY.test(projectKey)) throw new Error('Not a project key');
       if (typeof summary !== 'string' || !summary.trim()) throw new Error('The issue needs a summary');
+      const issuetype = { name: await issueTypeFor(fetch, projectKey) };
       const response = await fetch('/rest/api/3/issue', {
         method: 'POST',
         body: JSON.stringify({
@@ -136,7 +148,7 @@ export function createHandlers({ fetch, store, now }: Deps) {
             project: { key: projectKey },
             summary: summary.slice(0, 255),
             description: toDocument(String(description ?? '')),
-            issuetype: { name: 'Task' },
+            issuetype,
           },
         }),
       });

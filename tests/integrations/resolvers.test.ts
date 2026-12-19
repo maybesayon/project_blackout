@@ -15,7 +15,7 @@ function memory(): Store {
 }
 
 // One project: PAY-1 (Ann, needs page 10) and PAY-2 (Bo, blocked by PAY-1).
-function site(over: { pageStatus?: number; checkStatus?: number; createStatus?: number; projects?: string[] } = {}) {
+function site(over: { pageStatus?: number; checkStatus?: number; createStatus?: number; projects?: string[]; types?: { name: string; subtask: boolean }[] | 'fail' } = {}) {
   const calls: { path: string; method: string; body?: any }[] = [];
   const issue = (key: string, who: string, name: string, links: unknown[] = []) => ({
     key,
@@ -47,6 +47,10 @@ function site(over: { pageStatus?: number; checkStatus?: number; createStatus?: 
     if (path === '/wiki/api/v2/pages/10') return reply({ title: 'Secret runbook' }, over.pageStatus);
     if (path === '/wiki/rest/api/content/10/permission/check') {
       return reply({ hasPermission: body.subject.identifier === 'u1' }, over.checkStatus);
+    }
+    if (path === '/rest/api/3/issue/createmeta/PAY/issuetypes') {
+      if (over.types === 'fail') return reply({}, 500);
+      return reply({ issueTypes: over.types ?? [{ name: 'Epic', subtask: false }, { name: 'Task', subtask: false }] });
     }
     if (path === '/rest/api/3/issue') return reply({ key: 'PAY-9' }, over.createStatus ?? 201);
     return reply({}, 404);
@@ -146,14 +150,14 @@ test.each([undefined, false, 'true', 1])('no issue is created when confirmed is 
 test('a confirmed request creates a Task with the shown text', async () => {
   const { api, calls } = setup();
   expect(await api.createRemediationIssue(request)).toEqual({ key: 'PAY-9' });
-  expect(calls).toHaveLength(1);
-  expect(calls[0]).toMatchObject({ path: '/rest/api/3/issue', method: 'POST' });
-  expect(calls[0].body.fields).toMatchObject({
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).toMatchObject({ path: '/rest/api/3/issue', method: 'POST' });
+  expect(calls[1].body.fields).toMatchObject({
     project: { key: 'PAY' },
     summary: 'Add a backup',
     issuetype: { name: 'Task' },
   });
-  expect(calls[0].body.fields.description.content.map((p: any) => p.content?.[0]?.text)).toEqual([
+  expect(calls[1].body.fields.description.content.map((p: any) => p.content?.[0]?.text)).toEqual([
     'Line one',
     undefined,
     'Line two',
@@ -163,4 +167,30 @@ test('a confirmed request creates a Task with the shown text', async () => {
 test('a bad key or a refusal from Jira is reported as an error', async () => {
   await expect(setup().api.createRemediationIssue({ ...request, projectKey: 'pay ' })).rejects.toThrow('project key');
   await expect(setup({ createStatus: 400 }).api.createRemediationIssue(request)).rejects.toThrow('400');
+});
+
+const created = (calls: { path: string; body?: any }[]) => calls.find((c) => c.path === '/rest/api/3/issue')!.body.fields.issuetype.name;
+
+test('a project without a Task type gets its first ordinary type, never a sub-task', async () => {
+  const { api, calls } = setup({ types: [{ name: 'Sub-task', subtask: true }, { name: 'Story', subtask: false }, { name: 'Bug', subtask: false }] });
+  await api.createRemediationIssue(request);
+  expect(created(calls)).toBe('Story');
+});
+
+test('Task is chosen when the project has it, whatever its position', async () => {
+  const { api, calls } = setup({ types: [{ name: 'Story', subtask: false }, { name: 'Task', subtask: false }] });
+  await api.createRemediationIssue(request);
+  expect(created(calls)).toBe('Task');
+});
+
+test('if the types cannot be read, Task is tried and Jira decides', async () => {
+  const { api, calls } = setup({ types: 'fail' });
+  await api.createRemediationIssue(request);
+  expect(created(calls)).toBe('Task');
+});
+
+test('a project that only allows sub-tasks reports a clear error and creates nothing', async () => {
+  const { api, calls } = setup({ types: [{ name: 'Sub-task', subtask: true }] });
+  await expect(api.createRemediationIssue(request)).rejects.toThrow('issue type');
+  expect(calls.some((c) => c.path === '/rest/api/3/issue')).toBe(false);
 });

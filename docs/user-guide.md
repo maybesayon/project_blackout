@@ -2,6 +2,8 @@
 
 Open **Apps > Blackout** in Jira. A badge on the Dashboard says whether you are looking at **Demo data** (the page was opened outside Jira) or **Live Jira data**. If Jira cannot be read, a red message says so instead of showing demo data. To see who can open a document, view the app as a Confluence administrator; for anyone else those checks show as unknown.
 
+On an empty site, or just to see the story, press **Explore the sample company** (top right). It loads a fictional company locally: nothing is read from or written to your Jira, and **Back to live data** returns to your own data.
+
 ## The five views
 
 **Dashboard.** The modeled resilience score out of 100, how many access checks are unknown, and the biggest single points of failure (the person, document or approval whose loss would block the most work). With too little evidence the score reads "Not enough evidence" instead of a number.

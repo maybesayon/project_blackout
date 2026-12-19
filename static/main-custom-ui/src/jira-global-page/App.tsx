@@ -14,7 +14,7 @@ import '../theme.css';
 const TABS = ['Dashboard', 'Graph', 'Confirm', 'Lab', 'Recovery'] as const;
 
 export default function App() {
-  const { model, source, loadedAt, error, refresh, setModel } = useModel();
+  const { model, source, loadedAt, error, sample, refresh, setModel, loadSample } = useModel();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Dashboard');
   const score = useMemo(() => resilienceScore(model), [model]);
   const spofs = useMemo(() => findSinglePointsOfFailure(model), [model]);
@@ -51,10 +51,23 @@ export default function App() {
             {t}
           </button>
         ))}
-        <button className="tab" onClick={() => void refresh()} style={{ marginLeft: 'auto' }}>
+        {source === 'forge' && (
+          <button className="tab" onClick={loadSample} style={{ marginLeft: 'auto' }}>
+            Explore the sample company
+          </button>
+        )}
+        <button className="tab" onClick={() => void refresh()} style={source === 'forge' ? undefined : { marginLeft: 'auto' }}>
           Refresh
         </button>
       </div>
+      {sample && (
+        <div className="card">
+          You are exploring a fictional sample company. Nothing is written to your Jira.{' '}
+          <button className="tab" onClick={() => void refresh()}>
+            Back to live data
+          </button>
+        </div>
+      )}
       {error && (
         <div role="alert" className="card" style={{ color: 'var(--fail)' }}>
           {error}
