@@ -2,7 +2,7 @@
 
 12 Dec 2026. Task 8, step 1.
 
-**Status: from Atlassian's documentation only. Nothing here has been run against `project-blackout.atlassian.net` yet.** The live tests at the bottom decide the design.
+**Status, 13 Dec: partly tested on `project-blackout.atlassian.net`.** The non-admin cases are confirmed. **The admin cases are still not tested**, so "an admin can check another user" rests on Atlassian's documentation.
 
 ## Short answer
 
@@ -63,12 +63,25 @@ The shared model only records person → document access, so the demo depends on
 
 The planned `checkAccess(fetch, ...)` works with A either way: a 403 or any error gives `unknown`, never `no`.
 
+## Live results (13 Dec)
+
+Run from a signed-in browser session on the test site, as an account that is **not** a Jira or Confluence admin. This is not the same as running inside the deployed Forge app.
+
+| Check | Result |
+|---|---|
+| Confluence, own access to a page | `200`, `hasPermission: true` |
+| Confluence, another user's access | `403` `PermissionException` |
+| Confluence, a page id that does not exist, or an unknown account id | `403`, the same |
+| Jira, own permissions | `200` |
+| Jira, another user's permissions | `403` "Only Jira administrators and Connect apps can perform this operation." |
+
+What this means: a viewer who is not an admin sees `unknown` for everyone else's access. `checkAccess` already maps `403` to `unknown`. For the demo, the person viewing needs to be a **Confluence administrator**.
+
 ## Live tests still to run
 
-Needs a second user on the test site with a page restricted away from them.
+Needs an admin caller, a second user, and a page restricted away from that user.
 
 1. As a Confluence admin, call the Confluence check for the second user on the restricted page (expect `false`) and on an open page (expect `true`).
-2. The same from the deployed app with `asUser()`, after the app is installed on Confluence.
+2. The same from the deployed app with `asUser()`.
 3. The same with `asApp()`, to see whether a non-admin viewer can be supported.
-4. The same as a non-admin (expect 403).
-5. The Jira check for the second user, with one real and one non-existent issue id.
+4. The Jira check for the second user as a Jira admin, with one real and one non-existent issue id. The site has no issues yet.
