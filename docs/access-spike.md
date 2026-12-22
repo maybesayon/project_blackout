@@ -2,7 +2,7 @@
 
 12 Dec 2026. Task 8, step 1.
 
-**Status, 13 Dec: partly tested on `project-blackout.atlassian.net`.** The non-admin cases are confirmed. **The admin cases are still not tested**, so "an admin can check another user" rests on Atlassian's documentation.
+**Status, 21 Dec: confirmed on `project-blackout.atlassian.net`**, both directly and through the deployed app, with a Confluence administrator as the viewer.
 
 ## Short answer
 
@@ -77,11 +77,21 @@ Run from a signed-in browser session on the test site, as an account that is **n
 
 What this means: a viewer who is not an admin sees `unknown` for everyone else's access. `checkAccess` already maps `403` to `unknown`. For the demo, the person viewing needs to be a **Confluence administrator**.
 
-## Live tests still to run
+## Admin results (21 Dec)
 
-Needs an admin caller, a second user, and a page restricted away from that user.
+Run by a Confluence administrator on the seeded demo site, where the "Deployment runbook" page is restricted away from the person playing Sarah.
 
-1. As a Confluence admin, call the Confluence check for the second user on the restricted page (expect `false`) and on an open page (expect `true`).
-2. The same from the deployed app with `asUser()`.
-3. The same with `asApp()`, to see whether a non-admin viewer can be supported.
-4. The Jira check for the second user as a Jira admin, with one real and one non-existent issue id. The site has no issues yet.
+| Check | Result |
+|---|---|
+| Admin asks whether Sarah can read the runbook (browser session) | `200`, `hasPermission: false` |
+| Admin asks the same for themselves | `200`, `hasPermission: true` |
+| Deployed app, admin viewing, Alex unavailable, Sarah confirmed as backup | "Deploy payment gateway" is **Blocked**, caused by Sarah, the runbook and Alex |
+| Same app, access checks | 0 unknown, no failures logged |
+
+So option A (call the check as the viewing user) is the design, and no fallback is needed.
+
+## Not tested
+
+- The deployed app with a **non-admin** viewer. The browser test above shows Confluence answers `403`, which `checkAccess` reports as `unknown`.
+- The Jira check for another user. The model does not need it.
+- `asApp()`. Not used.

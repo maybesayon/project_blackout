@@ -53,7 +53,7 @@ cd static/main-custom-ui && npm install && npm test   # UI tests
 
 ## Status
 
-Built for Codegeist 2026. The engine, all five views, the Jira import, live Confluence access checks, saved confirmations and Jira issue creation are built and tested. Inside Jira the app reads your live data (the Dashboard badge says "Live Jira data"); opened outside Jira it previews with built-in demo data ("Demo data").
+Built for Codegeist 2026. The engine, all five views, the Jira import, live Confluence access checks (verified on a real site with a restricted page, as a Confluence administrator), saved confirmations and Jira issue creation are built and tested. Inside Jira the app reads your live data (the Dashboard badge says "Live Jira data"); opened outside Jira it previews with built-in demo data ("Demo data").
 
 Limits to know about:
 - At most 200 open work items are read. If there are more, the Dashboard says the score may look safer than it is.
