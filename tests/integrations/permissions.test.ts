@@ -85,3 +85,18 @@ test('an empty account or a malformed id is unknown without any request', async 
   expect(await checkAccess(fetch, 'u1', { kind: 'jira', id: 'PAY-1?x=1' })).toBe('unknown');
   expect(calls).toEqual([]);
 });
+
+test('a failed check says why, without ids', async () => {
+  const reasons: string[] = [];
+  const report = (reason: string) => reasons.push(reason);
+  await checkAccess(fake({ status: 403, body: {} }).fetch, 'u1', page, report);
+  await checkAccess(fake(new Error('offline')).fetch, 'u1', page, report);
+  await checkAccess(fake({ body: {} }).fetch, 'u1', page, report);
+  await checkAccess(fake({ body: { hasPermission: true } }).fetch, 'u1', page, report);
+  expect(reasons).toEqual([
+    'confluence check failed: Status 403',
+    'confluence check failed: offline',
+    'confluence check gave no clear answer',
+  ]);
+  expect(reasons.join()).not.toMatch(/u1|123/);
+});

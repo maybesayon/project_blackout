@@ -114,7 +114,9 @@ export function createHandlers({ fetch, store, now }: Deps) {
         async ([personId, document]): Promise<AccessCheck> => ({
           personId,
           documentId: document.id,
-          access: await checkAccess(fetch, personId, { kind: 'confluence', id: document.ref! }),
+          access: await checkAccess(fetch, personId, { kind: 'confluence', id: document.ref! }, (reason) =>
+            console.warn(`Blackout: ${reason}`),
+          ),
           checkedAt: now(),
         }),
       );
