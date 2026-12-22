@@ -47,11 +47,20 @@ async function jira(fetch: Fetcher, accountId: string, issue: string): Promise<A
 
 // Can this person open the page or issue? Only a clear answer counts: any
 // failure is "unknown", never "no".
-export async function checkAccess(fetch: Fetcher, accountId: string, target: Target): Promise<Access> {
+export async function checkAccess(
+  fetch: Fetcher,
+  accountId: string,
+  target: Target,
+  // Told why an answer was "unknown", so deployed logs can explain it. No ids.
+  report: (reason: string) => void = () => {},
+): Promise<Access> {
   if (!accountId || !ID[target.kind].test(target.id)) return 'unknown';
   try {
-    return await (target.kind === 'jira' ? jira : confluence)(fetch, accountId, target.id);
-  } catch {
+    const access = await (target.kind === 'jira' ? jira : confluence)(fetch, accountId, target.id);
+    if (access === 'unknown') report(`${target.kind} check gave no clear answer`);
+    return access;
+  } catch (error) {
+    report(`${target.kind} check failed: ${error instanceof Error ? error.message : 'error'}`);
     return 'unknown';
   }
 }
