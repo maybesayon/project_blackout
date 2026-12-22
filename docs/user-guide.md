@@ -18,11 +18,16 @@ On an empty site, or just to see the story, press **Explore the sample company**
 
 ## A five-minute walkthrough
 
+This works as written on the **sample company**. On your own seeded site, do step 0 first; item names differ and more items will be affected, because the seeded company has 36 issues.
+
+0. Confirm: choose "Deploy payment gateway" (the sample company calls it Payment deployment), kind Owner, add Sarah. Jira does not record backups, so until you do, Sarah is not one and the result below will differ.
 1. Dashboard: note the top single point of failure (Alex).
 2. Lab: tick Alex, run. Payment deployment, Integration, Release QA and Product launch are Blocked, even though Sarah is the named backup.
 3. Recovery: tick Alex. The suggested fix is "Request access for Sarah to Deployment runbook". Tick it: the four items go from Blocked to OK, as a virtual result.
 4. Create Jira issue, review the text, confirm.
 5. Once the access is really granted, refresh and run again to verify.
+
+On live data, Sarah's lack of access only shows if you are a Confluence administrator and the runbook is restricted away from her. Otherwise the result is Unverified, not Blocked.
 
 ## Good to know
 
